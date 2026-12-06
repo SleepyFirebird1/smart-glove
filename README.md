@@ -79,7 +79,7 @@ smart-glove/
 
 ### 2. Installation
 ```bash
-git clone https://github.com/<your-username>/smart-glove.git
+git clone https://github.com/SleepyFirebird1/smart-glove.git
 cd smart-glove
 
 python3 -m venv .venv
