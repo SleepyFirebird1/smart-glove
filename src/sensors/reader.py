@@ -32,3 +32,18 @@ DEFAULT_MOUNT_ROTATION = np.array(
     ],
     dtype=np.float64,
 )
+
+def validate_rotation_matrix(R: np.ndarray, name: str) -> np.ndarray:
+    """Sprawdza, czy macierz należy do SO(3): ortogonalna i prawoskrętna (det = +1)."""
+    mat = np.asarray(R, dtype=np.float64)
+    if mat.shape != (3, 3):
+        raise ValueError(f"Macierz rotacji '{name}' musi mieć wymiar 3x3.")
+    det = float(np.linalg.det(mat))
+    if not math.isclose(det, 1.0, abs_tol=1e-5):
+        raise ValueError(
+            f"Macierz rotacji '{name}' ma det={det:.4f} (wymagane +1 dla układu prawoskrętnego)."
+        )
+    if not np.allclose(mat @ mat.T, np.eye(3), atol=1e-5):
+        raise ValueError(f"Macierz rotacji '{name}' nie jest ortogonalna.")
+    return mat
+
