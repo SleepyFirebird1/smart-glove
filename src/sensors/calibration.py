@@ -33,7 +33,7 @@ class GyroBiasCalibrator:
         self.reset()
 
     def reset(self) -> None:
-        """Czyści zebrane dotychczas dane – przydaje się przy starcie albo rekalibracji."""
+        """Czyści zebrane dotychczas dane - przydaje się przy starcie albo rekalibracji."""
         # Słownik z pustymi listami na próbki, osobno dla każdego czujnika
         self._samples: Dict[str, List[np.ndarray]] = {n: [] for n in self.sensor_names}
         # Na start zakładamy zerowy błąd, dopóki nie policzymy prawdziwego
