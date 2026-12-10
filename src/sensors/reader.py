@@ -277,9 +277,9 @@ class CSVGloveReader:
     """
     Udawana rękawica do testów offline na komputerze bez Raspberry Pi.
 
-    Czyta nagrane wcześniej pliki CSV (w formacie z probki.py), robi dokładnie te same
+    Czyta nagrane wcześniej pliki CSV robi dokładnie te same
     przeliczenia jednostek, obroty osi i kalibrację co prawdziwy GloveSensorReader,
-    i wypluwa gotowe obiekty GloveFrame. Super opcja, żeby przetestować integrację z Osobą 2.
+    i wypluwa gotowe obiekty GloveFrame 
     """
 
     # Zamiana numeru kanału z pliku CSV na nazwę czujnika
