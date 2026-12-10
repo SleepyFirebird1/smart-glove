@@ -1,7 +1,7 @@
 from src.sensors.reader import CSVGloveReader
 
 # Ścieżka do pliku CSV 
-CSV_PATH = "logs/logs/01_stol_nieruchomo.csv"
+CSV_PATH = "samples/01_stol_nieruchomo.csv"
 
 
 def main() -> None:
