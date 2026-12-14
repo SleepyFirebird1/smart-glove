@@ -33,9 +33,14 @@ class HIDController:
         self.clickDelay = 0.02
         self.doubleClickDelay = 0.08
         self.isDragging = False
-        if not self.dryRun and not os.path.exists(self.devicePath):
-            print(f"[HID] Brak urzadzenia {self.devicePath}, przejscie w tryb testowy")
-            self.dryRun = True
+        self.hidFile = None
+        if not self.dryRun:
+            if os.path.exists(self.devicePath):
+                # Otwarcie urzadzenia bez buforowania dla natychmiastowego wysylania raportow HID
+                self.hidFile = open(self.devicePath, "wb", buffering=0)
+            else:
+                print(f"[HID] Brak urzadzenia {self.devicePath}, przejscie w tryb testowy")
+                self.dryRun = True
 
     def clampByte(self, value: int) -> int:
         if value > 127:
@@ -56,8 +61,9 @@ class HIDController:
         if self.dryRun:
             print(f"[HID TEST] buttons={buttons} dx={dx} dy={dy} wheel={wheel} bytes={report.hex()}")
             return
-        with open(self.devicePath, "wb") as hidFile:
-            hidFile.write(report)
+        if self.hidFile is None:
+            self.hidFile = open(self.devicePath, "wb", buffering=0)
+        self.hidFile.write(report)
 
     def sendMove(self, dx: int, dy: int) -> None:
         remX = int(dx)
@@ -108,4 +114,14 @@ class HIDController:
         self.isDragging = False
         self.sendReport(0, 0, 0, 0)
 
+    def Close(self) -> None:
+        if self.dryRun:
+            self.Reset()
+            return
+        if self.hidFile is not None:
+            self.Reset()
+            self.hidFile.close()
+            self.hidFile = None
+
     execute_action = ExecuteAction
+    close = Close
