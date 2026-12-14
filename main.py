@@ -8,6 +8,7 @@ import yaml
 from src.sensors.reader import CSVGloveReader, GloveSensorReader, SensorHardwareConfig
 from src.simulator.mock_glove import MockSensorReader
 from src.stubs import ConsoleHID, StubKinematics
+from src.hid import HIDController, PCSocketController
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +44,24 @@ def build_sim_reader(config: Dict[str, Any]) -> MockSensorReader:
         click_duration_s=sim_cfg.get("click_duration_s", 0.25),
     )
 
+def build_hid(config: Dict[str, Any], args: argparse.Namespace):
+    hid_cfg = config.get("hid", {})
+    mode = args.hid or hid_cfg.get("mode", "socket")
+    dry_run = args.dry_run or hid_cfg.get("dry_run", False)
+
+    if mode == "console" or (dry_run and not args.hid):
+        return ConsoleHID(config)
+    if mode == "socket":
+        target_ip = args.target_ip or hid_cfg.get("target_ip", "127.0.0.1")
+        port = hid_cfg.get("port", 5005)
+        return PCSocketController(targetIp=target_ip, port=port, dryRun=dry_run)
+    if mode == "usb":
+        return HIDController(
+            devicePath=hid_cfg.get("device_path", "/dev/hidg0"),
+            dryRun=dry_run,
+            scrollStep=hid_cfg.get("scroll_step", 3),
+        )
+    raise ValueError(f"Unsupported HID mode: {mode}")
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Smart Glove HID Controller")
@@ -51,6 +70,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--csv", type=str, default=None, help="Replay recorded CSV file")
     parser.add_argument("--dry-run", action="store_true", help="Log HID actions without sending")
     parser.add_argument("--config", default="config.yaml", help="Path to config file")
+    parser.add_argument("--hid", choices=("console", "socket", "usb"), default=None, help="Override HID backend")
+    parser.add_argument("--target-ip", type=str, default=None, help="Override PC IP for socket HID mode")
     return parser.parse_args()
 
 
@@ -120,10 +141,10 @@ def main() -> None:
     engine = StubKinematics(config)
     engine.reset()
 
-    if args.dry_run or args.simulate or args.csv or config.get("hid", {}).get("dry_run", False):
+    if args.hid is None and (args.simulate or args.csv):
         hid = ConsoleHID(config)
     else:
-        raise NotImplementedError("Hardware HIDController not merged yet. Use --dry-run or --simulate.")
+        hid = build_hid(config, args)
 
     try:
         if args.csv:
