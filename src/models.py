@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from enum import Enum
 from typing import Dict
 
 
@@ -21,3 +22,20 @@ class GloveFrame:
     timestamp: float                    # time.perf_counter() [s]
     sensors: Dict[str, RawSensorData]   # 'palm', 'thumb', 'index', 'middle', 'ring', 'pinky'
     is_calibrated: bool = True          # False podczas zbierania próbek kalibracyjnych
+
+class GestureType(Enum):
+    NONE = "none"
+    LEFT_CLICK = "left_click"
+    RIGHT_CLICK = "right_click"
+    DOUBLE_CLICK = "double_click"
+    DRAG_START = "drag_start"
+    DRAG_END = "drag_end"
+    SCROLL_UP = "scroll_up"
+    SCROLL_DOWN = "scroll_down"
+
+
+@dataclass(frozen=True)
+class ActionCommand:
+    dx: int = 0
+    dy: int = 0
+    gesture: GestureType = GestureType.NONE
