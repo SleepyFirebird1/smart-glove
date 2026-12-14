@@ -1,0 +1,38 @@
+app:
+  target_hz: 60
+  log_level: INFO
+
+sensors:
+  i2c_addr_active: 0x68
+  gpio_chip: 0
+  gyro_full_scale_dps: 1000
+  accel_full_scale_g: 4
+  dlpf_enabled: true
+  gyro_dlpf_mode: 5
+  accel_dlpf_mode: 5
+  calibration_samples: 75
+  ado_pins:
+    palm: 17
+    thumb: 27
+    index: 22
+    middle: 23
+    ring: 24
+    pinky: 25
+
+kinematics:
+  sensitivity_x: 600.0
+  sensitivity_y: 600.0
+  invert_x: -1
+  invert_y: 1
+  deadzone_rads: 0.03
+  click_angle_deg: 45.0
+
+hid:
+  device_path: /dev/hidg0
+  max_delta: 127
+  dry_run: false
+
+simulator:
+  calibration_samples: 75
+  click_interval_s: 2.0
+  click_duration_s: 0.25
