@@ -28,8 +28,11 @@ kinematics:
   click_angle_deg: 45.0
 
 hid:
+  mode: socket
   device_path: /dev/hidg0
-  max_delta: 127
+  target_ip: 127.0.0.1
+  port: 5005
+  scroll_step: 3
   dry_run: false
 
 simulator:
